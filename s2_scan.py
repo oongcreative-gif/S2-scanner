@@ -261,6 +261,10 @@ def main():
         if asof != now.date() and not late_run:
             print(f'오늘({now.date()})은 휴장이거나 아직 데이터가 없어요 (최근 거래일 {asof}). 종료합니다.')
             return 0
+        # 예약이 여러 번 걸려 있어서, 이 거래일 알림까지 끝났으면 다시 돌지 않음
+        if (load_json(STATE_JSON, None) or {}).get('asof') == asof.isoformat():
+            print(f'{asof} 스캔은 이미 끝났어요. 종료합니다.')
+            return 0
 
     uni = get_universe()
     print(f'기준일 {asof} / 시총 {MIN_MARCAP / 1e12:.0f}조 이상 {len(uni)}종목 / 포착 시작일 {SINCE}')
